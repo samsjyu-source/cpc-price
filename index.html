@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>CPC 合約試算（Ethylene）</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --primary-text: #0369a1;
+      --accent: #dc2626;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #1e293b;
+        --surface-alt: #0f172a;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #334155;
+        --primary: #38bdf8;
+        --primary-light: rgba(56, 189, 248, 0.14);
+        --primary-text: #7dd3fc;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Mobile Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .topbar {
+        background: rgba(15, 23, 42, 0.88);
+      }
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f4c81, #0284c7);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .btn-refresh {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-refresh:active {
+      transform: scale(0.96);
+    }
+
+    .btn-refresh.spinning svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .nav-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill.active {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border-color: transparent;
+    }
+
+    /* Main Content */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      scroll-margin-top: 108px;
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .card-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      letter-spacing: 0.3px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-tool.active {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border-color: transparent;
+    }
+
+    /* Always keep image canvas crisp white for Excel chart legibility */
+    .chart-wrap {
+      background: #ffffff;
+      padding: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-wrap.scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chart-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .chart-wrap.scroll-x .chart-img {
+      width: auto;
+      min-width: 780px;
+      max-width: none;
+    }
+
+    .chart-hint {
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .error-box {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--accent);
+      font-size: 14px;
+      display: none;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 14px calc(18px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .upload-date-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .footer-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.94);
+      display: none;
+      flex-direction: column;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .lightbox-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lb-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-width: 36px;
+    }
+
+    .lb-btn:active {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .lb-zoom-label {
+      font-size: 12px;
+      min-width: 44px;
+      text-align: center;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    .lightbox-stage.zoomed {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .lightbox-img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .lightbox-stage.zoomed .lightbox-img {
+      max-width: none;
+      max-height: none;
+    }
+
+    .lightbox-tip {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(15, 23, 42, 0.95);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .topbar {
+        padding: 12px 20px;
+      }
+      .topbar-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .nav-pills {
+        min-width: 280px;
+      }
+      .container {
+        padding: 20px;
+        gap: 20px;
+      }
+      .brand-text h1 {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <div class="brand">
+          <div class="brand-badge">CPC</div>
+          <div class="brand-text">
+            <h1>CPC 合約試算（Ethylene）</h1>
+            <p>中油乙烯合約分項與價格預測</p>
+          </div>
+        </div>
+        <button type="button" id="btn-refresh" class="btn-refresh" aria-label="重新載入最新圖檔">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span>更新</span>
+        </button>
+      </div>
+      <nav class="nav-pills" aria-label="圖表切換">
+        <button type="button" class="nav-pill active" data-filter="all">全部顯示</button>
+        <button type="button" class="nav-pill" data-filter="breakdown">合約分項</button>
+        <button type="button" class="nav-pill" data-filter="forecast">價格預測</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Card 1: Breakdown -->
+    <section id="card-breakdown" class="card" data-section="breakdown">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 class="card-title">中油乙烯合約 / 分項</h2>
+          <span class="tag">Breakdown</span>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn-tool btn-zoom" data-target="img-breakdown" data-title="中油乙烯合約 / 分項">
+            放大檢視
+          </button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <img
+          id="img-breakdown"
+          class="chart-img"
+          src="cpc%20breakdown.jpg"
+          data-base="cpc%20breakdown.jpg"
+          data-file="cpc breakdown.jpg"
+          alt="中油乙烯合約分項試算表"
+          loading="eager"
+          decoding="async"
+        />
+        <div id="err-breakdown" class="error-box">
+          無法載入 <code>cpc breakdown.jpg</code>，請確認圖檔已上傳至相同目錄。
+        </div>
+      </div>
+      <div class="chart-hint">
+        <span>點擊圖片可全螢幕放大檢視</span>
+        <span id="date-breakdown"></span>
+      </div>
+    </section>
+
+    <!-- Card 2: Forecast -->
+    <section id="card-forecast" class="card" data-section="forecast">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 class="card-title">中油乙烯價格預測</h2>
+          <span class="tag">Forecast</span>
+        </div>
+        <div class="card-actions">
+          <button type="button" id="btn-scroll-mode" class="btn-tool" aria-pressed="false">
+            原尺寸橫向
+          </button>
+          <button type="button" class="btn-tool btn-zoom" data-target="img-forecast" data-title="中油乙烯價格預測">
+            放大檢視
+          </button>
+        </div>
+      </div>
+      <div id="wrap-forecast" class="chart-wrap">
+        <img
+          id="img-forecast"
+          class="chart-img"
+          src="cpc%20forecast.jpg"
+          data-base="cpc%20forecast.jpg"
+          data-file="cpc forecast.jpg"
+          alt="中油乙烯價格預測矩陣表"
+          loading="eager"
+          decoding="async"
+        />
+        <div id="err-forecast" class="error-box">
+          無法載入 <code>cpc forecast.jpg</code>，請確認圖檔已上傳至相同目錄。
+        </div>
+      </div>
+      <div class="chart-hint">
+        <span>表格較寬時可切換「原尺寸橫向」左右滑動，或點擊圖片放大</span>
+        <span id="date-forecast"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="upload-date-badge">
+        <span>上傳日期：</span>
+        <span id="upload-date">讀取中...</span>
+      </div>
+      <p id="upload-source" class="footer-sub">CPC Ethylene Contract Reference</p>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Zoom Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-bar">
+      <div id="lb-title" class="lightbox-title">圖表檢視</div>
+      <div class="lightbox-controls">
+        <button type="button" id="lb-out" class="lb-btn" aria-label="縮小">−</button>
+        <span id="lb-zoom-label" class="lb-zoom-label">100%</span>
+        <button type="button" id="lb-in" class="lb-btn" aria-label="放大">+</button>
+        <button type="button" id="lb-reset" class="lb-btn">適應</button>
+        <button type="button" id="lb-close" class="lb-btn" aria-label="關閉">✕</button>
+      </div>
+    </div>
+    <div id="lb-stage" class="lightbox-stage">
+      <img id="lb-img" class="lightbox-img" src="" alt="" />
+    </div>
+    <div class="lightbox-tip">雙擊圖片可快速切換放大／還原，放大後可上下左右滑動檢視</div>
+  </div>
+
+  <script>
+    (function () {
+      const FILES = [
+        { id: "breakdown", imgId: "img-breakdown", errId: "err-breakdown", dateId: "date-breakdown", name: "cpc breakdown.jpg" },
+        { id: "forecast", imgId: "img-forecast", errId: "err-forecast", dateId: "date-forecast", name: "cpc forecast.jpg" }
+      ];
+
+      const navPills = document.querySelectorAll(".nav-pill");
+      const cards = document.querySelectorAll(".card");
+      const btnRefresh = document.getElementById("btn-refresh");
+      const btnScrollMode = document.getElementById("btn-scroll-mode");
+      const wrapForecast = document.getElementById("wrap-forecast");
+      const uploadDateEl = document.getElementById("upload-date");
+      const uploadSourceEl = document.getElementById("upload-source");
+
+      // Lightbox elements
+      const lightbox = document.getElementById("lightbox");
+      const lbTitle = document.getElementById("lb-title");
+      const lbStage = document.getElementById("lb-stage");
+      const lbImg = document.getElementById("lb-img");
+      const lbZoomLabel = document.getElementById("lb-zoom-label");
+      const lbIn = document.getElementById("lb-in");
+      const lbOut = document.getElementById("lb-out");
+      const lbReset = document.getElementById("lb-reset");
+      const lbClose = document.getElementById("lb-close");
+
+      let currentZoom = 1;
+      let baseFitWidth = 0;
+
+      // Format timestamp in Asia/Taipei (UTC+8)
+      function formatTaipeiDate(dateInput) {
+        const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+        if (Number.isNaN(d.getTime())) return null;
+        const parts = new Intl.DateTimeFormat("zh-TW", {
+          timeZone: "Asia/Taipei",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).formatToParts(d);
+        const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+        return `${map.year}/${map.month}/${map.day} ${map.hour}:${map.minute}`;
+      }
+
+      // Filter tabs
+      navPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const filter = pill.dataset.filter;
+          navPills.forEach((p) => p.classList.toggle("active", p === pill));
+          cards.forEach((card) => {
+            const show = filter === "all" || card.dataset.section === filter;
+            card.classList.toggle("hidden", !show);
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Toggle horizontal scroll mode for wide forecast image
+      btnScrollMode.addEventListener("click", () => {
+        const isScroll = wrapForecast.classList.toggle("scroll-x");
+        btnScrollMode.classList.toggle("active", isScroll);
+        btnScrollMode.setAttribute("aria-pressed", String(isScroll));
+        btnScrollMode.textContent = isScroll ? "適應螢幕" : "原尺寸橫向";
+      });
+
+      // Error handling on image load
+      FILES.forEach((f) => {
+        const img = document.getElementById(f.imgId);
+        const err = document.getElementById(f.errId);
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+          err.classList.add("visible");
+        });
+        img.addEventListener("load", () => {
+          img.style.display = "block";
+          err.classList.remove("visible");
+        });
+      });
+
+      // Lightbox functions
+      function applyZoom(zoom) {
+        currentZoom = Math.min(3, Math.max(1, zoom));
+        lbZoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+
+        if (currentZoom <= 1.01) {
+          lbStage.classList.remove("zoomed");
+          lbImg.style.width = "";
+        } else {
+          if (!baseFitWidth) {
+            baseFitWidth = lbImg.getBoundingClientRect().width || Math.min(window.innerWidth - 24, lbImg.naturalWidth || 800);
+          }
+          lbStage.classList.add("zoomed");
+          lbImg.style.width = `${Math.round(baseFitWidth * currentZoom)}px`;
+        }
+      }
+
+      function openLightbox(imgEl, title) {
+        lbTitle.textContent = title || "圖表檢視";
+        lbImg.src = imgEl.currentSrc || imgEl.src;
+        lbImg.alt = imgEl.alt;
+        baseFitWidth = 0;
+        currentZoom = 1;
+        lbStage.classList.remove("zoomed");
+        lbImg.style.width = "";
+        lbZoomLabel.textContent = "100%";
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+
+        requestAnimationFrame(() => {
+          baseFitWidth = lbImg.getBoundingClientRect().width || 0;
+        });
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      document.querySelectorAll(".btn-zoom").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetImg = document.getElementById(btn.dataset.target);
+          openLightbox(targetImg, btn.dataset.title);
+        });
+      });
+
+      FILES.forEach((f) => {
+        const img = document.getElementById(f.imgId);
+        const cardTitle = img.closest(".card").querySelector(".card-title").textContent;
+        img.addEventListener("click", () => openLightbox(img, cardTitle));
+      });
+
+      lbIn.addEventListener("click", () => applyZoom(currentZoom + 0.5));
+      lbOut.addEventListener("click", () => applyZoom(currentZoom - 0.5));
+      lbReset.addEventListener("click", () => applyZoom(1));
+      lbClose.addEventListener("click", closeLightbox);
+
+      // Double-tap / double-click zoom toggle inside lightbox
+      let lastTap = 0;
+      lbImg.addEventListener("click", (e) => {
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          e.preventDefault();
+          applyZoom(currentZoom > 1.05 ? 1 : 2);
+          lastTap = 0;
+        } else {
+          lastTap = now;
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!lightbox.classList.contains("open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "+" || e.key === "=") applyZoom(currentZoom + 0.5);
+        if (e.key === "-") applyZoom(currentZoom - 0.5);
+      });
+
+      // Detect GitHub Pages owner/repo from URL
+      function getGitHubRepoInfo() {
+        const host = window.location.hostname.toLowerCase();
+        if (!host.endsWith(".github.io")) return null;
+        const owner = host.slice(0, -".github.io".length);
+        const segments = window.location.pathname.split("/").filter(Boolean);
+        const firstSeg = segments[0];
+        const repo = firstSeg && !firstSeg.includes(".") ? firstSeg : `${owner}.github.io`;
+        return { owner, repo };
+      }
+
+      async function fetchGitHubFileCommit(owner, repo, filePath) {
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits?path=${encodeURIComponent(filePath)}&per_page=1`;
+        const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) return null;
+        const item = data[0];
+        const dateStr = item?.commit?.committer?.date || item?.commit?.author?.date;
+        return dateStr ? { date: new Date(dateStr), sha: item.sha } : null;
+      }
+
+      async function fetchLatestRepoCommit(owner, repo) {
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits?per_page=1`;
+        const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) return null;
+        const item = data[0];
+        const dateStr = item?.commit?.committer?.date || item?.commit?.author?.date;
+        return dateStr ? { date: new Date(dateStr), sha: item.sha } : null;
+      }
+
+      async function fetchHeadLastModified(baseUrl) {
+        const res = await fetch(baseUrl, { method: "HEAD", cache: "no-store" });
+        if (!res.ok) return null;
+        const lm = res.headers.get("Last-Modified");
+        return lm ? new Date(lm) : null;
+      }
+
+      function applyCacheBust(imgEl, versionToken) {
+        const base = imgEl.dataset.base;
+        const target = `${base}?v=${encodeURIComponent(versionToken)}`;
+        if (!imgEl.src.endsWith(target)) {
+          imgEl.src = target;
+        }
+      }
+
+      async function syncUploadDates(forceReloadImages) {
+        const gh = getGitHubRepoInfo();
+        let latestDate = null;
+        let sourceNote = "CPC Ethylene Contract Reference";
+
+        if (gh) {
+          try {
+            const results = await Promise.all(
+              FILES.map(async (f) => {
+                const info = await fetchGitHubFileCommit(gh.owner, gh.repo, f.name);
+                return { file: f, info };
+              })
+            );
+
+            for (const { file, info } of results) {
+              const imgEl = document.getElementById(file.imgId);
+              const dateEl = document.getElementById(file.dateId);
+              if (info && !Number.isNaN(info.date.getTime())) {
+                const formatted = formatTaipeiDate(info.date);
+                if (dateEl && formatted) dateEl.textContent = `更新：${formatted}`;
+                applyCacheBust(imgEl, forceReloadImages ? `${info.sha.slice(0, 7)}-${Date.now()}` : info.sha.slice(0, 7));
+                if (!latestDate || info.date > latestDate) latestDate = info.date;
+              }
+            }
+
+            if (!latestDate) {
+              const repoCommit = await fetchLatestRepoCommit(gh.owner, gh.repo);
+              if (repoCommit) {
+                latestDate = repoCommit.date;
+                FILES.forEach((f) => {
+                  const imgEl = document.getElementById(f.imgId);
+                  applyCacheBust(imgEl, forceReloadImages ? `${repoCommit.sha.slice(0, 7)}-${Date.now()}` : repoCommit.sha.slice(0, 7));
+                });
+              }
+            }
+
+            if (latestDate) {
+              sourceNote = `GitHub Pages 自動同步（${gh.owner}/${gh.repo}）`;
+            }
+          } catch (_) {
+            // Fall through to HTTP Last-Modified check
+          }
+        }
+
+        // Fallback 1: HTTP Last-Modified headers (works on local HTTP server or non-GitHub hosts)
+        if (!latestDate && window.location.protocol !== "file:") {
+          try {
+            const headDates = await Promise.all(
+              FILES.map(async (f) => {
+                const imgEl = document.getElementById(f.imgId);
+                const dateEl = document.getElementById(f.dateId);
+                const d = await fetchHeadLastModified(imgEl.dataset.base);
+                if (d && !Number.isNaN(d.getTime())) {
+                  const formatted = formatTaipeiDate(d);
+                  if (dateEl && formatted) dateEl.textContent = `更新：${formatted}`;
+                  applyCacheBust(imgEl, forceReloadImages ? `${d.getTime()}-${Date.now()}` : String(d.getTime()));
+                  return d;
+                }
+                return null;
+              })
+            );
+            for (const d of headDates) {
+              if (d && (!latestDate || d > latestDate)) latestDate = d;
+            }
+          } catch (_) {
+            // Fall through to document.lastModified
+          }
+        }
+
+        // Force cache-bust if user manually clicked refresh even if date lookup failed
+        if (forceReloadImages && !latestDate) {
+          const ts = String(Date.now());
+          FILES.forEach((f) => applyCacheBust(document.getElementById(f.imgId), ts));
+        }
+
+        // Fallback 2: document.lastModified
+        if (!latestDate && document.lastModified) {
+          const docDate = new Date(document.lastModified);
+          if (!Number.isNaN(docDate.getTime())) {
+            latestDate = docDate;
+          }
+        }
+
+        const formattedFinal = latestDate ? formatTaipeiDate(latestDate) : null;
+        uploadDateEl.textContent = formattedFinal ? `${formattedFinal} (UTC+8)` : "請部署至 GitHub Pages 後顯示";
+        uploadSourceEl.textContent = sourceNote;
+      }
+
+      btnRefresh.addEventListener("click", async () => {
+        btnRefresh.classList.add("spinning");
+        try {
+          await syncUploadDates(true);
+        } finally {
+          setTimeout(() => btnRefresh.classList.remove("spinning"), 350);
+        }
+      });
+
+      syncUploadDates(false);
+    })();
+  </script>
+</body>
+</html>
